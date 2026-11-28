@@ -109,13 +109,13 @@ const MENU = {
     { name: "Onion", desc: "Smash de 120g, pan brioche, cebolla caramelizada, doble queso chedar.", price: 12350, img: "Imagenes/Hamburguesas/Onion.png" },
     { name: "Eggcelente", desc: "Smash de 120g, pan brioche, doble queso chedar, huevo.", price: 12350, img: "Imagenes/Hamburguesas/Egg.png" },
     { name: "Whooper", desc: "Smash de 120g, pan brioche, doble queso chedar, lechuga, tomate, cebolla.", price: 12350, img: "Imagenes/Hamburguesas/Whoper.png" },
-    { name: "Vegana", desc: "Hamburgesa %100 vegetal, pan brioche, doble queso chedar", price: 12000, img: "Imagenes/Hamburguesas/Not.png" },
+    { name: "Vegana", desc: "Hamburgesa %100 vegetal, pan brioche, doble queso chedar.", price: 12000, img: "Imagenes/Hamburguesas/Not.png" },
     { name: "Onion vegana", desc: "Hamburgesa %100 vegetal, pan brioche, cebolla caramelizada, doble queso chedar.", price: 12350, img: "Imagenes/Hamburguesas/V O.png" },
     { name: "Whooper vegana", desc: "Hamburgesa %100 vegetal, pan brioche, doble queso chedar, lechuga, tomate, cebolla.", price: 12350, img: "Imagenes/Hamburguesas/V Whop.png" },
   ],
   slides: [
     { name: "Nuggets", desc: "20 unidades de nuestros Nuggets.", price: 10000, img: "Imagenes/slides/Nuggets.png" },
-    { name: "Porcion de papas", desc: "Porcion de nuestras papas clasicas.", price: 8500, img: "Imagenes/slides/papas.png" },
+       { name: "Porcion de papas", desc: "Porcion de nuestras papas.", price: 8500, img: "Imagenes/slides/papas.png", hideAddons: ["Extra cheddar"] },
   ],
 };
 
@@ -214,8 +214,8 @@ const CHOICES = {
 };
 
 const PRODUCT_CONFIG = {
-  burgers: { options: OPTIONS, aderezos: true, papas: true },
-  slides:  { options: null,    aderezos: true, papas: false },
+  burgers: { options: OPTIONS, aderezos: false, papas: true },
+  slides:  { options: null,    aderezos: true,  papas: false },
 };
 
 const MAX_QTY = 10;
@@ -449,7 +449,17 @@ function openProduct(key, index) {
 
   // Muestra u oculta los bloques según la categoría
   document.getElementById("field-option").hidden = !productOptions;
-  document.getElementById("group-aderezos").hidden = !config.aderezos;
+   // Extras (casillas): se ocultan los que el producto tenga en hideAddons
+  const hiddenAddons = product.hideAddons || [];
+  let visibleAddons = 0;
+  document.querySelectorAll("#addons-aderezos .addon-option").forEach(opt => {
+    const isHidden = hiddenAddons.includes(opt.querySelector(".addon-input").dataset.label);
+    opt.hidden = isHidden;
+    if (!isHidden) visibleAddons++;
+  });
+  // Desplegable de aderezos, y el bloque entero si no queda nada para mostrar
+  document.getElementById("detail-aderezo").closest(".field").hidden = !config.aderezos;
+  document.getElementById("group-aderezos").hidden = !config.aderezos && visibleAddons === 0;
   document.getElementById("group-papas").hidden = !config.papas;
 
   // El desplegable muestra el precio final de cada opción, por ejemplo "Doble ($ 13.550)"
