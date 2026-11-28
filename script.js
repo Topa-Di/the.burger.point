@@ -115,7 +115,7 @@ const MENU = {
   ],
   slides: [
     { name: "Nuggets", desc: "20 unidades de nuestros Nuggets.", price: 10000, img: "Imagenes/slides/Nuggets.png" },
-    { name: "Porcion de papas", desc: "Porcion de nuestras papas.", price: 8500, img: "Imagenes/slides/Apapas.png" },
+    { name: "Porcion de papas", desc: "Porcion de nuestras papas clasicas.", price: 8500, img: "Imagenes/slides/papas.png" },
   ],
 };
 
