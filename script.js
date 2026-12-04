@@ -98,7 +98,7 @@ document.querySelector(".address-form").addEventListener("submit", (e) => e.prev
 
 const DISCOUNTS = {
   "Cheese burger": {
-    days: [5, 6, 0], // viernes
+    days: [5, 6, 0, 1], // viernes
     prices: { Simple: 10500, Doble: 12000, Triple: 13000 },
   },
 };
@@ -116,6 +116,14 @@ function todayIndex() {
 function activeDiscount(name) {
   const d = DISCOUNTS[name];
   return d && d.days.includes(todayIndex()) ? d.percent : 0;
+}
+
+const PROMO_IMG = "Imagenes/Promo/promo.png";
+
+// ¿Este producto tiene promo hoy?
+function isPromoToday(name) {
+  const d = DISCOUNTS[name];
+  return !!d && d.days.includes(todayIndex());
 }
 
 const discounted = (price, percent) => Math.round(price * (1 - percent / 100));
@@ -180,6 +188,7 @@ function renderMenu(key) {
   document.getElementById("menu-grid").innerHTML = items.map((item, i) => `
     <article class="product-card" data-index="${i}" role="button" tabindex="0">
       <img class="product-img" src="${item.img}" alt="${item.name}" onerror="this.remove()">
+            ${isPromoToday(item.name) ? `<img class="promo-sticker" src="${PROMO_IMG}" alt="Promo" onerror="this.remove()">` : ""}
       <div class="product-info">
         <h3 class="product-name">${item.name}</h3>
         <p class="product-desc">${item.desc}</p>
@@ -770,7 +779,7 @@ function afterLocationConfirmed() {
   }
 }
 // ---- Horario de atención ----
-const OPENING_HOUR = 20; // abre a las 20:00
+const OPENING_HOUR = 2; // abre a las 20:00
 const CLOSING_HOUR = 0; // cierra a las 00:00 (0 = medianoche)
 
 function isOpenNow() {
