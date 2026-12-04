@@ -96,6 +96,41 @@ addressForm.addEventListener("input", (e) => {
 
 document.querySelector(".address-form").addEventListener("submit", (e) => e.preventDefault());
 
+const DISCOUNTS = {
+  "Cheese burger": {
+    days: [5, 6, 0], // viernes
+    prices: { Simple: 10500, Doble: 12000, Triple: 13000 },
+  },
+};
+
+// Día de la semana según la hora de Argentina (0 = domingo ... 6 = sábado)
+function todayIndex() {
+  const wd = new Intl.DateTimeFormat("en-US", {
+    weekday: "short",
+    timeZone: "America/Argentina/Buenos_Aires",
+  }).format(new Date());
+  return ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(wd);
+}
+
+// Porcentaje que aplica HOY a un producto (0 si no tiene promo hoy)
+function activeDiscount(name) {
+  const d = DISCOUNTS[name];
+  return d && d.days.includes(todayIndex()) ? d.percent : 0;
+}
+
+const discounted = (price, percent) => Math.round(price * (1 - percent / 100));
+
+// Precio de hoy: exacto si lo definiste en "prices", si no por porcentaje
+function promoPrice(name, label, original) {
+  const d = DISCOUNTS[name];
+  if (!d || !d.days.includes(todayIndex())) return original;
+  if (d.prices && d.prices[label] != null) return d.prices[label];
+  return d.percent ? discounted(original, d.percent) : original;
+}
+
+const pctOff = (original, now) =>
+  now < original ? Math.round((1 - now / original) * 100) : 0;
+
 /* ============================================================
    MENÚ — acá se editan los productos.
    "img" es la ruta de la foto: si el archivo todavía no existe,
@@ -121,6 +156,17 @@ const MENU = {
 
 const formatPrice = (n) =>
   n.toLocaleString("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 });
+ 
+// Precio normal, o precio tachado + precio con descuento si hay promo hoy
+function priceHtml(item) {
+  const now = promoPrice(item.name, "Simple", item.price);
+  if (now >= item.price) return `<span class="product-price">${formatPrice(item.price)}</span>`;
+  return `<span class="product-price">
+    <s class="price-old">${formatPrice(item.price)}</s>
+    ${formatPrice(now)}
+    <span class="promo-badge">PROMO</span>
+  </span>`;
+}
 
 function renderMenu(key) {
   const items = MENU[key];
@@ -137,7 +183,7 @@ function renderMenu(key) {
       <div class="product-info">
         <h3 class="product-name">${item.name}</h3>
         <p class="product-desc">${item.desc}</p>
-        <span class="product-price">${formatPrice(item.price)}</span>
+                ${priceHtml(item)}
       </div>
     </article>
   `).join("");
@@ -413,7 +459,10 @@ function calcOrder() {
 function updatePrices() {
   if (!currentProduct) return;
   const order = calcOrder();
-  priceEl.textContent = formatPrice(order.subtotal);
+   const o = order.option;
+  priceEl.innerHTML = o.percent
+      ? `<s class="price-old">${formatPrice(o.original * order.qty)}</s> ${formatPrice(order.subtotal)} <span class="promo-badge">PROMO</span>`
+    : formatPrice(order.subtotal);
   addBtn.textContent = `Agregar al pedido (${formatPrice(order.total)})`;
 }
 
@@ -430,14 +479,16 @@ function openProduct(key, index) {
 
   // Cada opción lleva su precio final: el de la tabla si existe,
   // y si no, el precio Simple más el extra general de OPTIONS
-  const productOptions = baseOptions && baseOptions.map(o => ({
-    label: o.label,
-    price: customPrices[o.label] ?? (product.price + o.extra),
-  }));
+  const productOptions = baseOptions && baseOptions.map(o => {
+    const original = customPrices[o.label] ?? (product.price + o.extra);
+    const price = promoPrice(product.name, o.label, original);
+    return { label: o.label, original, price, percent: pctOff(original, price) };
+  });
 
   currentProduct = product;
   // Sin opciones: queda una sola opción vacía con el precio de la burger
-  currentOptions = productOptions || [{ label: "", price: product.price }];
+    const noOptPrice = promoPrice(product.name, "", product.price);
+  currentOptions = productOptions || [{ label: "", original: product.price, price: noOptPrice, percent: pctOff(product.price, noOptPrice) }];
 
   const img = document.getElementById("detail-img");
   img.style.display = product.img ? "" : "none";
@@ -499,6 +550,7 @@ addBtn.addEventListener("click", () => {
   cart.push({
     name: currentProduct.name,
     option: order.option.label,
+    promo: order.option.percent || 0,
     qty: order.qty,
     extras: order.extras,
     choices: order.choices,
@@ -574,6 +626,7 @@ const itemTitle = (item) =>
 function itemLines(item) {
   const choices = item.choices || {};
   const lines = [];
+  if (item.promo) lines.push("Promo del finde");
   if (choices.aderezos) lines.push(`Aderezo: ${choices.aderezos}`);
   if (choices.papas) lines.push(`Papas: ${choices.papas}`);
   item.extras.forEach(e => lines.push(e));
