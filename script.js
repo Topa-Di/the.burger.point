@@ -1,3 +1,41 @@
+// ---- Horario de atención ----
+const OPENING_HOUR = 20; // abre a las 20:00
+const CLOSING_HOUR = 0; // cierra a las 00:00 (0 = medianoche)
+// Días en que abre (0 = domingo, 1 = lunes ... 4 = jueves ... 6 = sábado)
+const OPEN_DAYS = [4, 5, 6, 0]; // jueves a domingo
+
+function isOpenNow() {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    hour: "numeric",
+    hourCycle: "h23",
+    weekday: "short",
+    timeZone: "America/Argentina/Buenos_Aires"
+  }).formatToParts(new Date());
+  const hour = Number(parts.find(p => p.type === "hour").value);
+  const weekday = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(
+    parts.find(p => p.type === "weekday").value
+  );
+  // Si ya pasó la medianoche, todavía cuenta como el día anterior
+  const day = hour < OPENING_HOUR && CLOSING_HOUR <= OPENING_HOUR ? (weekday + 6) % 7 : weekday;
+  const inHours = OPENING_HOUR < CLOSING_HOUR
+    ? hour >= OPENING_HOUR && hour < CLOSING_HOUR
+    : hour >= OPENING_HOUR || hour < CLOSING_HOUR;
+  return inHours && OPEN_DAYS.includes(day);
+}
+
+// La pantalla de "cerrado" solo aparece al intentar hacer un pedido
+function showClosedScreen() {
+  document.getElementById("closed-screen").hidden = false;
+  document.body.classList.add("is-closed");
+}
+function hideClosedScreen() {
+  document.getElementById("closed-screen").hidden = true;
+  document.body.classList.remove("is-closed");
+}
+document.getElementById("closed-close-btn").addEventListener("click", hideClosedScreen);
+
+
+
 /* ============================================================
    THE BURGER POINT — script.js
    Navegación entre pantallas con historial real (la flechita y
@@ -98,7 +136,7 @@ document.querySelector(".address-form").addEventListener("submit", (e) => e.prev
 
 const DISCOUNTS = {
   "Cheese burger": {
-    days: [5, 6, 0, 1], // viernes
+    days: [5, 6, 0], // viernes
     prices: { Simple: 10500, Doble: 12000, Triple: 13000 },
   },
 };
@@ -116,14 +154,6 @@ function todayIndex() {
 function activeDiscount(name) {
   const d = DISCOUNTS[name];
   return d && d.days.includes(todayIndex()) ? d.percent : 0;
-}
-
-const PROMO_IMG = "Imagenes/Promo/promo.png";
-
-// ¿Este producto tiene promo hoy?
-function isPromoToday(name) {
-  const d = DISCOUNTS[name];
-  return !!d && d.days.includes(todayIndex());
 }
 
 const discounted = (price, percent) => Math.round(price * (1 - percent / 100));
@@ -188,7 +218,6 @@ function renderMenu(key) {
   document.getElementById("menu-grid").innerHTML = items.map((item, i) => `
     <article class="product-card" data-index="${i}" role="button" tabindex="0">
       <img class="product-img" src="${item.img}" alt="${item.name}" onerror="this.remove()">
-            ${isPromoToday(item.name) ? `<img class="promo-sticker" src="${PROMO_IMG}" alt="Promo" onerror="this.remove()">` : ""}
       <div class="product-info">
         <h3 class="product-name">${item.name}</h3>
         <p class="product-desc">${item.desc}</p>
@@ -532,6 +561,8 @@ function openProduct(key, index) {
   document.getElementById("detail-notes").value = "";
   addBtn.disabled = false;
 
+
+  
   setQty(1); // vuelve la cantidad a 1 y recalcula los precios
   showScreen("product");
 }
@@ -555,6 +586,11 @@ menuGrid.addEventListener("keydown", (e) => {
 
 // Agregar al pedido: por ahora lo guarda en la lista "cart" y vuelve al menú
 addBtn.addEventListener("click", () => {
+  if (!isOpenNow()) {
+    showClosedScreen();
+    return;
+  }
+
   const order = calcOrder();
   cart.push({
     name: currentProduct.name,
@@ -778,29 +814,10 @@ function afterLocationConfirmed() {
     showScreen("category");
   }
 }
-// ---- Horario de atención ----
-const OPENING_HOUR = 20; // abre a las 20:00
-const CLOSING_HOUR = 0; // cierra a las 00:00 (0 = medianoche)
 
-function isOpenNow() {
-  const hour = Number(
-    new Intl.DateTimeFormat("en-GB", {
-      hour: "numeric",
-      hourCycle: "h23",
-      timeZone: "America/Argentina/Buenos_Aires"
-    }).format(new Date())
-  );
-  // Si cierra pasada la medianoche (ej: abre 20, cierra 1) también funciona
-  return OPENING_HOUR < CLOSING_HOUR
-    ? hour >= OPENING_HOUR && hour < CLOSING_HOUR
-    : hour >= OPENING_HOUR || hour < CLOSING_HOUR;
-}
-
-function checkOpening() {
-  const closed = !isOpenNow();
-  document.getElementById("closed-screen").hidden = !closed;
-  document.body.classList.toggle("is-closed", closed);
-}
-
-checkOpening();
-setInterval(checkOpening, 30000); // revisa cada 30 segundos
+// Si el cartel de cerrado está abierto y el local abre, se cierra solo
+setInterval(() => {
+  if (!document.getElementById("closed-screen").hidden && isOpenNow()) {
+    hideClosedScreen();
+  }
+}, 30000); // revisa cada 30 segundos
