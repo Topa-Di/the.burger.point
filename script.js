@@ -2,7 +2,7 @@
 const OPENING_HOUR = 20; // abre a las 20:00
 const CLOSING_HOUR = 0; // cierra a las 00:00 (0 = medianoche)
 // Días en que abre (0 = domingo, 1 = lunes ... 4 = jueves ... 6 = sábado)
-const OPEN_DAYS = [4, 5, 6, 0]; // jueves a domingo
+const OPEN_DAYS = [4, 5, 6, 0, 1]; // jueves a domingo
 
 function isOpenNow() {
   const parts = new Intl.DateTimeFormat("en-GB", {
