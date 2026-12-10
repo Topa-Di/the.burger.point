@@ -136,7 +136,7 @@ document.querySelector(".address-form").addEventListener("submit", (e) => e.prev
 
 const DISCOUNTS = {
   "Cheese burger": {
-    days: [5, 6, 0, 1], // viernes
+    days: [4], // viernes
     prices: { Simple: 10500, Doble: 12000, Triple: 13000 },
   },
 };
