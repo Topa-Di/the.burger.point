@@ -1,8 +1,15 @@
+// Los datos (productos, precios, horarios) están en menu.json
+(async () => {
+const DATA = await (await fetch("menu.json", { cache: "no-cache" })).json();
+
 // ---- Horario de atención ----
-const OPENING_HOUR = 20; // abre a las 20:00
-const CLOSING_HOUR = 0; // cierra a las 00:00 (0 = medianoche)
-// Días en que abre (0 = domingo, 1 = lunes ... 4 = jueves ... 6 = sábado)
-const OPEN_DAYS = [4, 5, 6, 0]; // jueves a domingo
+const DIAS = ["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
+const OPENING_HOUR = Number(DATA.horario.abre);
+const CLOSING_HOUR = Number(DATA.horario.cierra);
+const OPEN_DAYS = DATA.horario.dias.map(d => DIAS.indexOf(d));
+const hh = h => String(h).padStart(2, "0") + ":00 hs";
+document.querySelector(".closed-text").innerHTML =
+  `Abrimos los días ${DATA.horario.dias.join(", ").toLowerCase()} de <strong>${hh(OPENING_HOUR)} a ${hh(CLOSING_HOUR)}</strong>.<br>¡Te esperamos!`;
 
 function isOpenNow() {
   const parts = new Intl.DateTimeFormat("en-GB", {
@@ -134,12 +141,15 @@ addressForm.addEventListener("input", (e) => {
 
 document.querySelector(".address-form").addEventListener("submit", (e) => e.preventDefault());
 
-const DISCOUNTS = {
-  "Cheese burger": {
-    days: [], // viernes
-    prices: { Simple: 10500, Doble: 12000, Triple: 13000 },
-  },
-};
+const PRODUCTS = [...DATA.burgers, ...DATA.slides];
+const DISCOUNTS = {};
+PRODUCTS.forEach(p => {
+  const prices = {};
+  if (p.promoSimple > 0) prices.Simple = prices[""] = p.promoSimple;
+  if (p.promoDoble > 0) prices.Doble = p.promoDoble;
+  if (p.promoTriple > 0) prices.Triple = p.promoTriple;
+  DISCOUNTS[p.name] = { days: DATA.diasPromo.map(d => DIAS.indexOf(d)), prices };
+});
 
 // Día de la semana según la hora de Argentina (0 = domingo ... 6 = sábado)
 function todayIndex() {
@@ -175,22 +185,7 @@ const pctOff = (original, now) =>
    la card se ve igual (con el panel naranja y sin foto).
    "price" va en pesos, sin puntos ni signos (ej: 8500).
 ============================================================= */
-const MENU = {
-  burgers: [
-    { name: "Cheese burger", desc: "Smash de 120g, pan brioche, doble queso chedar.", price: 12000, img: "Imagenes/Hamburguesas/Cheese.png" },
-    { name: "Bacon cheese burger", desc: "Smash de 120g, pan brioche, doble queso chedar, bacon, salsa barbacoa.", price: 12350, img: "Imagenes/Hamburguesas/Bacon.png" },
-    { name: "Onion", desc: "Smash de 120g, pan brioche, cebolla caramelizada, doble queso chedar.", price: 12350, img: "Imagenes/Hamburguesas/Onion.png" },
-    { name: "Eggcelente", desc: "Smash de 120g, pan brioche, doble queso chedar, huevo.", price: 12350, img: "Imagenes/Hamburguesas/Egg.png" },
-    { name: "Whooper", desc: "Smash de 120g, pan brioche, doble queso chedar, lechuga, tomate, cebolla.", price: 12350, img: "Imagenes/Hamburguesas/Whoper.png" },
-    { name: "Vegana", desc: "Hamburgesa %100 vegetal, pan brioche, doble queso chedar.", price: 12000, img: "Imagenes/Hamburguesas/Not.png" },
-    { name: "Onion vegana", desc: "Hamburgesa %100 vegetal, pan brioche, cebolla caramelizada, doble queso chedar.", price: 12350, img: "Imagenes/Hamburguesas/V O.png" },
-    { name: "Whooper vegana", desc: "Hamburgesa %100 vegetal, pan brioche, doble queso chedar, lechuga, tomate, cebolla.", price: 12350, img: "Imagenes/Hamburguesas/V Whop.png" },
-  ],
-  slides: [
-    { name: "Nuggets", desc: "20 unidades de nuestros Nuggets.", price: 10000, img: "Imagenes/slides/Nuggets.png" },
-       { name: "Porcion de papas", desc: "Porcion de nuestras papas.", price: 8500, img: "Imagenes/slides/papas.png", hideAddons: ["Extra cheddar"] },
-  ],
-};
+const MENU = { burgers: DATA.burgers, slides: DATA.slides };
 
 const formatPrice = (n) =>
   n.toLocaleString("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 });
@@ -261,30 +256,17 @@ const OPTIONS = [
 // Extra de Doble / Triple para cada hamburguesa: es lo que se SUMA al precio Simple.
 // La clave tiene que ser el nombre tal cual está en MENU (mismas mayúsculas y tildes).
 // Las burgers que no estén acá usan los valores generales de OPTIONS.
-const OPTION_PRICES = {
-"Cheese burger": { Doble: 13550, Triple: 15000 },
-"Bacon cheese burger": { Doble: 13900, Triple: 15450 },
-"Onion": { Doble: 13900, Triple: 15450 },
-"Eggcelente": { Doble: 13900, Triple: 15450 },
-"Whooper": { Doble: 13900, Triple: 15450 },
-"Vegana": { Doble: 13550, Triple: 15000 },
-"Onion vegana": { Doble: 13900, Triple: 15450 },
-"Whooper vegana": { Doble: 13900, Triple: 15450 },
-};
+const OPTION_PRICES = {};
+PRODUCTS.forEach(p => {
+  const o = OPTION_PRICES[p.name] = {};
+  if (p.doble > 0) o.Doble = p.doble;
+  if (p.triple > 0) o.Triple = p.triple;
+});
 
 // Si un producto necesita otras opciones (los slides, por ejemplo),
 // agregale un campo options: [...] con este mismo formato.
 
-const ADDONS = {
-  aderezos: [
-    { label: "Sin salsa",     price: 0 },
-    { label: "Extra cheddar", price: 800 },
-    { label: "Extra bacon",   price: 1000 },
-  ],
-  /*papas: [
-    { label: "Con cheddar", price: 1500 },
-  ],*/
-};
+const ADDONS = { aderezos: DATA.extras };
 
 // Opciones de los desplegables: el usuario elige una de cada uno (es opcional).
 // "price" es opcional: si no lo ponés, suma 0.
@@ -631,11 +613,11 @@ function updateOrderBar() {
 
 // Número de WhatsApp que recibe los pedidos. Solo dígitos, con código de país.
 // Es un EJEMPLO: reemplazalo por el real (Argentina celular: 54 9 + código de área + número).
-const WHATSAPP_NUMBER = "2241613818";
+const WHATSAPP_NUMBER = String(DATA.whatsapp).replace(/\D/g, "");
 
 // Opciones de los desplegables (editalas a gusto)  
-const DELIVERY_TIMES = ["Lo antes posible", "20:00-20:30", "20:30-21:00", "21:00-21:30", "21:30-22:00", "22:0022:30", "22:30-23:00", "23:00-23:30", "23:30-00:00"];
-const PAYMENTS = ["Efectivo", "Transferencia", "Mercado Pago"];
+const DELIVERY_TIMES = DATA.horariosEntrega;
+const PAYMENTS = DATA.pagos;
 
 // Cómo eligió recibir el pedido (lo completan las pantallas de ubicación)
 const orderInfo = { mode: "Take away", address: null };
@@ -821,3 +803,5 @@ setInterval(() => {
     hideClosedScreen();
   }
 }, 30000); // revisa cada 30 segundos
+
+})();
