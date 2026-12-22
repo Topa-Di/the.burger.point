@@ -3,69 +3,69 @@
     {
       "name": "Cheese burger",
       "desc": "Smash de 120g, pan brioche, doble queso chedar.",
-      "price": 12000,
-      "img": "Imagenes/Hamburguesas/Cheese.png",
+      "price": 12100,
       "doble": 13550,
       "triple": 15000,
       "promoSimple": 10500,
       "promoDoble": 12000,
-      "promoTriple": 13000
+      "promoTriple": 13000,
+      "img": "Imagenes/Hamburguesas/Cheese.png"
     },
     {
       "name": "Bacon cheese burger",
       "desc": "Smash de 120g, pan brioche, doble queso chedar, bacon, salsa barbacoa.",
       "price": 12350,
-      "img": "Imagenes/Hamburguesas/Bacon.png",
       "doble": 13900,
-      "triple": 15450
+      "triple": 15450,
+      "img": "Imagenes/Hamburguesas/Bacon.png"
     },
     {
       "name": "Onion",
       "desc": "Smash de 120g, pan brioche, cebolla caramelizada, doble queso chedar.",
       "price": 12350,
-      "img": "Imagenes/Hamburguesas/Onion.png",
       "doble": 13900,
-      "triple": 15450
+      "triple": 15450,
+      "img": "Imagenes/Hamburguesas/Onion.png"
     },
     {
       "name": "Eggcelente",
       "desc": "Smash de 120g, pan brioche, doble queso chedar, huevo.",
       "price": 12350,
-      "img": "Imagenes/Hamburguesas/Egg.png",
       "doble": 13900,
-      "triple": 15450
+      "triple": 15450,
+      "img": "Imagenes/Hamburguesas/Egg.png"
     },
     {
       "name": "Whooper",
       "desc": "Smash de 120g, pan brioche, doble queso chedar, lechuga, tomate, cebolla.",
       "price": 12350,
-      "img": "Imagenes/Hamburguesas/Whoper.png",
       "doble": 13900,
-      "triple": 15450
+      "triple": 15450,
+      "img": "Imagenes/Hamburguesas/Whoper.png"
     },
     {
       "name": "Vegana",
       "desc": "Hamburgesa %100 vegetal, pan brioche, doble queso chedar.",
       "price": 12000,
-      "img": "Imagenes/Hamburguesas/Not.png",
       "doble": 13550,
-      "triple": 15000
+      "triple": 15000,
+      "img": "Imagenes/Hamburguesas/Not.png"
     },
     {
       "name": "Onion vegana",
       "desc": "Hamburgesa %100 vegetal, pan brioche, cebolla caramelizada, doble queso chedar.",
       "price": 12350,
-      "img": "Imagenes/Hamburguesas/V O.png",
       "doble": 13900,
-      "triple": 15450
+      "triple": 15450,
+      "img": "Imagenes/Hamburguesas/V O.png"
     },
     {
       "name": "Whooper vegana",
       "desc": "Hamburgesa %100 vegetal, pan brioche, doble queso chedar, lechuga, tomate, cebolla.",
       "price": 12350,
-      "img": "Imagenes/Hamburguesas/V Whop.png",
       "doble": 13900,
-      "triple": 15450
+      "triple": 15450,
+      "img": "Imagenes/Hamburguesas/V Whop.png"
     }
   ],
   "slides": [
