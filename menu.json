@@ -1,0 +1,134 @@
+{
+  "burgers": [
+    {
+      "name": "Cheese burger",
+      "desc": "Smash de 120g, pan brioche, doble queso chedar.",
+      "price": 12000,
+      "img": "Imagenes/Hamburguesas/Cheese.png",
+      "doble": 13550,
+      "triple": 15000,
+      "promoSimple": 10500,
+      "promoDoble": 12000,
+      "promoTriple": 13000
+    },
+    {
+      "name": "Bacon cheese burger",
+      "desc": "Smash de 120g, pan brioche, doble queso chedar, bacon, salsa barbacoa.",
+      "price": 12350,
+      "img": "Imagenes/Hamburguesas/Bacon.png",
+      "doble": 13900,
+      "triple": 15450
+    },
+    {
+      "name": "Onion",
+      "desc": "Smash de 120g, pan brioche, cebolla caramelizada, doble queso chedar.",
+      "price": 12350,
+      "img": "Imagenes/Hamburguesas/Onion.png",
+      "doble": 13900,
+      "triple": 15450
+    },
+    {
+      "name": "Eggcelente",
+      "desc": "Smash de 120g, pan brioche, doble queso chedar, huevo.",
+      "price": 12350,
+      "img": "Imagenes/Hamburguesas/Egg.png",
+      "doble": 13900,
+      "triple": 15450
+    },
+    {
+      "name": "Whooper",
+      "desc": "Smash de 120g, pan brioche, doble queso chedar, lechuga, tomate, cebolla.",
+      "price": 12350,
+      "img": "Imagenes/Hamburguesas/Whoper.png",
+      "doble": 13900,
+      "triple": 15450
+    },
+    {
+      "name": "Vegana",
+      "desc": "Hamburgesa %100 vegetal, pan brioche, doble queso chedar.",
+      "price": 12000,
+      "img": "Imagenes/Hamburguesas/Not.png",
+      "doble": 13550,
+      "triple": 15000
+    },
+    {
+      "name": "Onion vegana",
+      "desc": "Hamburgesa %100 vegetal, pan brioche, cebolla caramelizada, doble queso chedar.",
+      "price": 12350,
+      "img": "Imagenes/Hamburguesas/V O.png",
+      "doble": 13900,
+      "triple": 15450
+    },
+    {
+      "name": "Whooper vegana",
+      "desc": "Hamburgesa %100 vegetal, pan brioche, doble queso chedar, lechuga, tomate, cebolla.",
+      "price": 12350,
+      "img": "Imagenes/Hamburguesas/V Whop.png",
+      "doble": 13900,
+      "triple": 15450
+    }
+  ],
+  "slides": [
+    {
+      "name": "Nuggets",
+      "desc": "20 unidades de nuestros Nuggets.",
+      "price": 10000,
+      "img": "Imagenes/slides/Nuggets.png"
+    },
+    {
+      "name": "Porcion de papas",
+      "desc": "Porcion de nuestras papas.",
+      "price": 8500,
+      "img": "Imagenes/slides/papas.png",
+      "hideAddons": [
+        "Extra cheddar"
+      ]
+    }
+  ],
+  "extras": [
+    {
+      "label": "Sin salsa",
+      "price": 0
+    },
+    {
+      "label": "Extra cheddar",
+      "price": 800
+    },
+    {
+      "label": "Extra bacon",
+      "price": 1000
+    }
+  ],
+  "diasPromo": [
+    "Viernes",
+    "Sábado",
+    "Domingo"
+  ],
+  "horario": {
+    "abre": 20,
+    "cierra": 0,
+    "dias": [
+      "Jueves",
+      "Viernes",
+      "Sábado",
+      "Domingo"
+    ]
+  },
+  "horariosEntrega": [
+    "Lo antes posible",
+    "20:00-20:30",
+    "20:30-21:00",
+    "21:00-21:30",
+    "21:30-22:00",
+    "22:00-22:30",
+    "22:30-23:00",
+    "23:00-23:30",
+    "23:30-00:00"
+  ],
+  "pagos": [
+    "Efectivo",
+    "Transferencia",
+    "Mercado Pago"
+  ],
+  "whatsapp": "5492241613818"
+}
