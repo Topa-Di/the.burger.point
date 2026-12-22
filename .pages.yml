@@ -1,0 +1,58 @@
+media:
+  input: Imagenes
+  output: Imagenes
+content:
+  - name: menu
+    label: Menú y horarios
+    type: file
+    path: menu.json
+    format: json
+    fields:
+      - name: burgers
+        label: Hamburguesas
+        type: object
+        list: true
+        fields:
+          - { name: name, label: Nombre, type: string }
+          - { name: desc, label: Descripción, type: text }
+          - { name: price, label: Precio simple, type: number }
+          - { name: doble, label: Precio doble, type: number }
+          - { name: triple, label: Precio triple, type: number }
+          - { name: promoSimple, label: Promo simple, type: number }
+          - { name: promoDoble, label: Promo doble, type: number }
+          - { name: promoTriple, label: Promo triple, type: number }
+          - { name: img, label: Foto, type: image }
+          - { name: hideAddons, label: Extras que no lleva, type: string, list: true }
+      - name: slides
+        label: Slides
+        type: object
+        list: true
+        fields:
+          - { name: name, label: Nombre, type: string }
+          - { name: desc, label: Descripción, type: text }
+          - { name: price, label: Precio simple, type: number }
+          - { name: doble, label: Precio doble, type: number }
+          - { name: triple, label: Precio triple, type: number }
+          - { name: promoSimple, label: Promo simple, type: number }
+          - { name: promoDoble, label: Promo doble, type: number }
+          - { name: promoTriple, label: Promo triple, type: number }
+          - { name: img, label: Foto, type: image }
+          - { name: hideAddons, label: Extras que no lleva, type: string, list: true }
+      - name: extras
+        label: Extras
+        type: object
+        list: true
+        fields:
+          - { name: label, label: Nombre, type: string }
+          - { name: price, label: Precio, type: number }
+      - { name: diasPromo, label: Días de promo, type: select, options: { multiple: true, values: [Domingo, Lunes, Martes, Miércoles, Jueves, Viernes, Sábado] } }
+      - name: horario
+        label: Horario de atención
+        type: object
+        fields:
+          - { name: abre, label: Abre (hora), type: number }
+          - { name: cierra, label: Cierra (hora), type: number }
+          - { name: dias, label: Días abiertos, type: select, options: { multiple: true, values: [Domingo, Lunes, Martes, Miércoles, Jueves, Viernes, Sábado] } }
+      - { name: horariosEntrega, label: Horarios de entrega, type: string, list: true }
+      - { name: pagos, label: Formas de pago, type: string, list: true }
+      - { name: whatsapp, label: WhatsApp de pedidos, type: string }
